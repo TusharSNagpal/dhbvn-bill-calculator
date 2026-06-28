@@ -60,6 +60,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Ar
 .sval{font-size:1.0625rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .sval.accent{color:var(--accent)}
 
+/* Reset button */
+.reset-btn{width:100%;margin-top:1.125rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08);background:none;border-left:none;border-right:none;border-bottom:none;color:var(--inv2);font-size:.75rem;cursor:pointer;text-align:center;letter-spacing:.02em;transition:color .15s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.reset-btn:hover{color:#fff}
+.reset-btn svg{width:12px;height:12px;flex-shrink:0}
+
+/* ── Empty / welcome state ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.calc-empty{padding:2.5rem 2rem 2.75rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.25rem;animation:fadeUp .3s ease}
+.ce-bolt{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--dark),var(--dark-mid));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(14,31,60,.18)}
+.ce-bolt svg{width:28px;height:28px;fill:var(--accent)}
+.ce-title{font-size:1.125rem;font-weight:700;color:var(--text1);max-width:280px;line-height:1.35}
+.ce-sub{font-size:.875rem;color:var(--text3);max-width:320px;line-height:1.6}
+.ce-arrow{font-size:.75rem;color:var(--inv2);background:var(--dark);border-radius:20px;padding:.3rem .875rem;margin-top:-.25rem;display:inline-block}
+.ce-features{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;width:100%;max-width:440px}
+.ce-feat{background:var(--rule);border:1px solid var(--border);border-radius:8px;padding:.75rem .625rem;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center}
+.ce-feat-icon{font-size:1.25rem;line-height:1}
+.ce-feat-label{font-size:.72rem;color:var(--text2);font-weight:600;line-height:1.3}
+.ce-feat-sub{font-size:.65rem;color:var(--text3);line-height:1.35}
+
+/* Transition when switching states */
+@keyframes calcIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#calc-content{animation:calcIn .25s ease}
+
 /* Calc panel */
 .calc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
 .calc-hdr{padding:.875rem 1.5rem;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
@@ -204,6 +227,48 @@ footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
 @media(prefers-reduced-motion:reduce){
   .sm-seg,.exp-body,.row-in,.wt-card{transition:none!important;animation:none!important}
 }
+
+/* ── Mobile fixes ── */
+@media(max-width:600px){
+  /* Calc header: stack title + button */
+  .calc-hdr{flex-direction:column;align-items:flex-start;gap:.5rem}
+  .wt-start-btn{width:100%}
+
+  /* Charges table: let first column wrap tighter */
+  .ctbl th,.ctbl td{padding:.45rem .875rem}
+  .ctbl td:last-child{white-space:normal;min-width:72px}
+
+  /* Slab sub-table: hide the units column on very small screens */
+  .stbl th:nth-child(2),.stbl td:nth-child(2){display:none}
+  .slab-wrap{padding:.45rem .875rem .45rem 2.375rem}
+  .prorate-note{padding:.3rem .875rem .4rem 2.375rem}
+
+  /* Proration equation wraps gracefully */
+  .pro-eq{gap:.2rem}
+  .pro-tok{font-size:.78rem;padding:.1rem .35rem}
+
+  /* Slab meter axis marks — fewer labels */
+  .sm-outer{padding:.75rem .875rem .875rem}
+  .sm-mark:not(:first-child):not(:last-child){font-size:.55rem}
+
+  /* Empty state features — single column */
+  .ce-features{grid-template-columns:1fr}
+
+  /* Walkthrough card — ensure it doesn't clip on sides */
+  .wt-card{width:calc(100% - 1.5rem);bottom:.75rem}
+
+  /* Grand total — stack */
+  .gtbar{flex-direction:column;gap:.5rem}
+  .gt-amt{font-size:1.875rem}
+
+  /* Category banner wraps */
+  .cat-banner{flex-wrap:wrap;gap:.4rem}
+
+  /* Welcome arrow hint hidden on mobile (obvious from layout) */
+  .ce-arrow{display:none}
+  .ce-bolt{width:48px;height:48px}
+  .ce-title{font-size:1rem}
+}
 </style>
 </head>
 <body>
@@ -231,10 +296,10 @@ footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
   <div class="inp">
     <p class="inp-ey">Enter Your Details</p>
     <div class="units-row">
-      <input type="number" id="uinput" class="uf" value="200" min="0" max="9999" autocomplete="off">
+      <input type="number" id="uinput" class="uf" value="" min="0" max="9999" autocomplete="off" placeholder="0">
       <span class="uu">units / period</span>
     </div>
-    <input type="range" id="uslider" class="sl" min="0" max="1500" value="200" step="1">
+    <input type="range" id="uslider" class="sl" min="0" max="1500" value="0" step="1">
     <div class="stk"><span>0</span><span>300</span><span>600</span><span>900</span><span>1,200</span><span>1,500</span></div>
 
     <div class="inp-row">
@@ -270,7 +335,7 @@ footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
       <input type="number" id="arr" class="ni" value="0" min="0" step="0.01">
     </div>
 
-    <div class="stats">
+    <div class="stats" id="inp-stats" style="display:none">
       <div>
         <span class="slbl">Effective Rate</span>
         <span class="sval accent" id="eff-rate">—</span>
@@ -280,17 +345,52 @@ footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
         <span class="sval" id="mo-eq">—</span>
       </div>
     </div>
+
+    <button class="reset-btn" id="reset-btn" style="display:none">
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10.5 2A5 5 0 1 0 11 6"/><polyline points="10.5 2 10.5 5.5 7 5.5"/></svg>
+      Reset to defaults
+    </button>
   </div>
 
   <!-- Calculation panel -->
   <div class="calc">
     <div class="calc-hdr">
       <span class="calc-title">Details of Charges</span>
-      <button class="wt-start-btn" id="wt-btn">
+      <button class="wt-start-btn" id="wt-btn" style="display:none">
         <svg viewBox="0 0 12 12" fill="currentColor"><polygon points="2,1 11,6 2,11"/></svg>
         Walk me through
       </button>
     </div>
+
+    <!-- ── Empty / welcome state ── -->
+    <div class="calc-empty" id="calc-empty">
+      <div class="ce-bolt">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/></svg>
+      </div>
+      <h2 class="ce-title">See exactly how your electricity bill is calculated</h2>
+      <p class="ce-sub">Enter your meter reading and load on the left. Every charge is broken down with plain-English explanations.</p>
+      <span class="ce-arrow">← type your units to begin</span>
+      <div class="ce-features">
+        <div class="ce-feat">
+          <span class="ce-feat-icon">📊</span>
+          <span class="ce-feat-label">Slab Meter</span>
+          <span class="ce-feat-sub">See how units fill each price band</span>
+        </div>
+        <div class="ce-feat">
+          <span class="ce-feat-icon">💬</span>
+          <span class="ce-feat-label">Explanations</span>
+          <span class="ce-feat-sub">Every charge in plain English</span>
+        </div>
+        <div class="ce-feat">
+          <span class="ce-feat-icon">▶</span>
+          <span class="ce-feat-label">Guided Tour</span>
+          <span class="ce-feat-sub">Step-by-step walkthrough</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Calculated state ── -->
+    <div id="calc-content" style="display:none">
 
     <!-- Category banner -->
     <div class="cat-banner" id="cat-banner">
@@ -327,6 +427,8 @@ footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
       <span>Gross Amount if paid after due date (~3% surcharge)</span>
       <strong id="gross">&#8377;0</strong>
     </div>
+
+    </div><!-- /#calc-content -->
   </div>
 </div>
 
@@ -596,6 +698,16 @@ const EXPLAINS = {
 /* ── Main calculation & render ── */
 function run() {
   const units   = Math.max(0, parseInt(document.getElementById('uinput').value)  || 0);
+
+  if (units === 0) {
+    showEmpty();
+    document.getElementById('uslider').style.background =
+      `linear-gradient(to right,var(--accent) 0% 0%,var(--dark-mid) 0% 100%)`;
+    return;
+  }
+
+  showCalc();
+
   const kw      = parseFloat(document.getElementById('lsel').value);
   const days    = Math.max(1, parseInt(document.getElementById('bdays').value)   || 30);
   const fppasR  = Math.max(0, parseFloat(document.getElementById('fpr').value)   || 0);
@@ -894,6 +1006,46 @@ document.getElementById('wt-prev').addEventListener('click', () => {
   if (wtStep > 0) { wtStep--; wtShow(); }
 });
 document.getElementById('wt-close').addEventListener('click', wtEnd);
+
+/* ── Empty / calculated state toggle ── */
+function showEmpty() {
+  document.getElementById('calc-empty').style.display   = 'flex';
+  document.getElementById('calc-content').style.display = 'none';
+  document.getElementById('wt-btn').style.display       = 'none';
+  document.getElementById('inp-stats').style.display    = 'none';
+  document.getElementById('reset-btn').style.display    = 'none';
+  wtEnd();
+}
+
+function showCalc() {
+  const empty = document.getElementById('calc-empty');
+  const content = document.getElementById('calc-content');
+  if (empty.style.display !== 'none') {
+    // switching from empty → calc: animate in
+    empty.style.display   = 'none';
+    content.style.display = 'block';
+    content.style.animation = 'none';
+    void content.offsetWidth;
+    content.style.animation = 'calcIn .25s ease';
+  } else {
+    content.style.display = 'block';
+  }
+  document.getElementById('wt-btn').style.display    = '';
+  document.getElementById('inp-stats').style.display = 'grid';
+  document.getElementById('reset-btn').style.display = 'flex';
+}
+
+/* ── Reset ── */
+document.getElementById('reset-btn').addEventListener('click', () => {
+  document.getElementById('uinput').value = '';
+  document.getElementById('uslider').value = 0;
+  document.getElementById('lsel').value = '2';
+  document.getElementById('bdays').value = 30;
+  document.getElementById('fpr').value = '0.47';
+  document.getElementById('arr').value = 0;
+  Object.keys(prevVals).forEach(k => delete prevVals[k]);
+  run();
+});
 
 /* ── Event wiring ── */
 const uinputEl  = document.getElementById('uinput');
