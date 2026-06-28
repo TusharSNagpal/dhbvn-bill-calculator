@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHBVN Bill Calculator — FY 2026-27</title>
+<meta name="description" content="Step-by-step animated DHBVN domestic electricity bill calculator with slab visualisation, telescopic billing explained, and every statutory charge — FY 2026-27 rates.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#E8EDF8;--dark:#172F5E;--dark-mid:#1E3D78;--white:#FFFFFF;
+  --accent:#E07016;--cat1:#0D7A4C;--cat1-bg:#E5F5EE;
+  --cat2:#1055B5;--cat2-bg:#EAF1FB;--cat3:#C05E0A;--cat3-bg:#FEF0E3;
+  --text1:#0E1F3C;--text2:#2C4170;--text3:#5A7290;
+  --inv:#D2E3F5;--inv2:#7898C4;--border:#C2D2E9;--rule:#EBF0FA;
+  --r:10px;--sh:0 2px 16px rgba(14,31,60,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text2);min-height:100vh;font-size:15px;line-height:1.5}
+.wrap{max-width:1140px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+
+/* Header */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
+.hdr-brand{display:flex;align-items:center;gap:.875rem}
+.hdr-icon{width:46px;height:46px;background:var(--dark);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-icon svg{width:26px;height:26px;fill:var(--accent)}
+.hdr-name{font-size:1.25rem;font-weight:700;color:var(--text1);letter-spacing:-.01em}
+.hdr-sub{font-size:.8125rem;color:var(--text3);margin-top:.1rem}
+.badges{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.badge{font-size:.69rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;background:var(--dark);color:var(--inv)}
+.badge-new{background:var(--cat1-bg);color:var(--cat1)}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:1rem;align-items:start}
+@media(max-width:740px){.grid{grid-template-columns:1fr}}
+
+/* Input panel */
+.inp{background:var(--dark);border-radius:var(--r);padding:1.375rem}
+@media(min-width:740px){.inp{position:sticky;top:1rem}}
+.inp-ey{font-size:.69rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--inv2);margin-bottom:1.125rem}
+.units-row{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.75rem}
+.uf{font-size:2.5rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;background:none;border:none;border-bottom:2px solid var(--accent);outline:none;width:130px;line-height:1;padding-bottom:.125rem;-moz-appearance:textfield}
+.uf::-webkit-outer-spin-button,.uf::-webkit-inner-spin-button{-webkit-appearance:none}
+.uu{font-size:.9375rem;color:var(--inv2);font-weight:500}
+.sl{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:var(--dark-mid);outline:none;cursor:pointer;display:block}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .1s}
+.sl::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.sl::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff}
+.stk{display:flex;justify-content:space-between;padding:.3rem 0 0;color:var(--inv2);font-size:.69rem;font-variant-numeric:tabular-nums}
+.fld{margin-top:1.125rem}
+.fl{display:block;font-size:.69rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--inv2);margin-bottom:.4rem}
+.fh{display:block;font-size:.675rem;color:var(--inv2);opacity:.7;margin-top:.275rem;line-height:1.4}
+.sel,.ni{width:100%;background:var(--dark-mid);color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.525rem .75rem;font-size:.9375rem;font-weight:600;outline:none;cursor:pointer}
+.sel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%237898C4' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center}
+.sel option{background:#1C3566}
+.ni{-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+.ni::-webkit-outer-spin-button,.ni::-webkit-inner-spin-button{-webkit-appearance:none}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.125rem}
+.stats{margin-top:1.125rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.slbl{font-size:.69rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--inv2);display:block;margin-bottom:.2rem}
+.sval{font-size:1.0625rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.sval.accent{color:var(--accent)}
+
+/* Calc panel */
+.calc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.calc-hdr{padding:.875rem 1.5rem;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.calc-title{font-size:.9375rem;font-weight:700;color:var(--text1)}
+.calc-meta{font-size:.72rem;color:var(--text3)}
+
+/* Walk me through button */
+.wt-start-btn{display:inline-flex;align-items:center;gap:.35rem;background:var(--dark);color:var(--inv);border:none;border-radius:6px;padding:.35rem .75rem;font-size:.75rem;font-weight:600;cursor:pointer;transition:background .15s;letter-spacing:.01em;white-space:nowrap}
+.wt-start-btn:hover{background:var(--dark-mid)}
+.wt-start-btn.wt-active{background:var(--accent);color:#fff}
+.wt-start-btn svg{width:11px;height:11px}
+
+/* Category banner */
+.cat-banner{display:flex;align-items:center;gap:.75rem;padding:.875rem 1.5rem;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.cat-badge{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.25rem .625rem;border-radius:4px;white-space:nowrap}
+.cat-badge.c1{background:var(--cat1-bg);color:var(--cat1)}
+.cat-badge.c2{background:var(--cat2-bg);color:var(--cat2)}
+.cat-badge.c3{background:var(--cat3-bg);color:var(--cat3)}
+.cat-desc{font-size:.8125rem;color:var(--text3)}
+.cat-shift{font-size:.75rem;font-style:italic;color:var(--accent)}
+
+/* ── Proration equation ── */
+.pro-eq-outer{padding:.625rem 1.5rem;background:#F7F9FE;border-bottom:1px solid var(--rule);display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
+.pro-eq-lbl{font-size:.69rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.pro-eq{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;font-variant-numeric:tabular-nums;font-size:.875rem}
+.pro-tok{background:var(--white);border:1px solid var(--border);border-radius:5px;padding:.15rem .45rem;font-weight:700;color:var(--text1);transition:background .3s,color .3s}
+.pro-tok.hl{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pro-op{color:var(--text3);font-size:.8rem;padding:0 .1rem}
+
+/* ── Slab meter ── */
+.sm-outer{padding:.875rem 1.5rem 1rem;border-bottom:1px solid var(--rule)}
+.sm-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.625rem;flex-wrap:wrap;gap:.25rem}
+.sm-ey{font-size:.69rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:.15rem}
+.sm-total-num{font-size:1rem;font-weight:700;color:var(--text1);font-variant-numeric:tabular-nums}
+.sm-unit{font-size:.75rem;color:var(--text3);font-weight:500;margin-left:.15rem}
+.sm-track{position:relative;height:36px;border-radius:8px;overflow:hidden;background:var(--rule);display:flex}
+.sm-seg{height:100%;position:relative;overflow:hidden;transition:width .85s cubic-bezier(.22,1,.36,1);cursor:default}
+.sm-seg-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;color:rgba(255,255,255,.9);white-space:nowrap;pointer-events:none;padding:0 4px}
+.sm-empty{flex:1;background:var(--rule);display:flex;align-items:center;justify-content:flex-end;padding-right:.625rem}
+.sm-empty-txt{font-size:.62rem;color:var(--text3)}
+.sm-axis{position:relative;height:1.1rem;margin-top:.3rem}
+.sm-mark{position:absolute;transform:translateX(-50%);font-size:.6rem;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm-mark:first-child{left:0!important;transform:none}
+.sm-mark:last-child{right:0;left:auto!important;transform:none;text-align:right}
+.sm-legend{display:flex;flex-wrap:wrap;gap:.375rem .875rem;margin-top:.625rem}
+.sm-leg{display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--text2)}
+.sm-leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.sm-leg strong{font-variant-numeric:tabular-nums;color:var(--text1)}
+
+/* Charges table */
+.ctbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ctbl th{font-size:.675rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:.625rem 1.5rem .45rem;text-align:left;border-bottom:1px solid var(--rule)}
+.ctbl th:last-child{text-align:right}
+.ctbl td{padding:.55rem 1.5rem;border-bottom:1px solid var(--rule);font-size:.875rem;color:var(--text2);vertical-align:top}
+.ctbl td:last-child{text-align:right;font-weight:600;color:var(--text1);white-space:nowrap}
+.ctbl tr.charge td:first-child{display:flex;align-items:flex-start;gap:.55rem}
+.sn{width:19px;height:19px;border-radius:50%;background:var(--dark);color:var(--inv);font-size:.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.15rem}
+.db{flex:1;min-width:0}
+.dm{font-weight:600;color:var(--text1);display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.dd{font-size:.775rem;color:var(--text3);display:block;margin-top:.15rem;line-height:1.5}
+
+/* ── Expandable explanations ── */
+.exp-btn{width:18px;height:18px;border-radius:50%;background:var(--rule);border:1.5px solid var(--border);color:var(--text3);font-size:.65rem;font-weight:700;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s;user-select:none;line-height:1;padding:0}
+.exp-btn:hover{background:var(--dark);color:var(--inv);border-color:var(--dark)}
+.exp-btn.open{background:var(--accent);color:#fff;border-color:var(--accent)}
+.exp-body{overflow:hidden;max-height:0;transition:max-height .32s ease}
+.exp-body.open{max-height:320px}
+.exp-inner{border-left:2px solid var(--accent);margin-top:.45rem;padding:.5rem .625rem;font-size:.8rem;color:var(--text3);line-height:1.65;border-radius:0 4px 4px 0;background:#FFFAF5}
+.exp-inner strong{color:var(--text2)}
+.exp-inner em{font-style:normal;color:var(--accent);font-weight:600}
+
+/* Slab sub-table */
+.slab-wrap{background:var(--rule);padding:.5rem 1.5rem .5rem 3.125rem;border-bottom:1px solid var(--rule)}
+.stbl{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+.stbl th{font-size:.655rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);padding:.2rem .375rem .3rem;border-bottom:1px solid var(--border)}
+.stbl th:not(:first-child){text-align:right}
+.stbl td{padding:.28rem .375rem;border-bottom:1px solid rgba(0,0,0,.04)}
+.stbl td:not(:first-child){text-align:right}
+.stbl .sact td{color:var(--text1)}.stbl .sact td:last-child{font-weight:700}
+.stbl .sinact td{color:var(--text3);opacity:.5}
+.stbl .scur{background:#FFFBF4}.stbl .scur td{color:var(--text1)!important;opacity:1!important}
+.stbl .scur td:last-child{font-weight:700;color:var(--accent)!important}
+.stbl .sftr td{font-size:.775rem;font-weight:700;color:var(--text1);padding-top:.375rem;border-top:1px solid var(--border);border-bottom:none}
+.stbl .sftr td:first-child{color:var(--text3);font-weight:600}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:.3rem;vertical-align:middle}
+.prorate-note{font-size:.75rem;color:var(--text3);padding:.3rem 1.5rem .4rem 3.125rem;border-bottom:1px solid var(--rule);background:var(--rule);font-style:italic}
+
+/* Waived / subtotals / totals */
+.wt-tag{display:inline-flex;align-items:center;gap:.2rem;font-size:.655rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--cat1);background:var(--cat1-bg);padding:.1rem .35rem;border-radius:3px}
+.nil-val{color:var(--cat1)!important}
+.row-sub td{background:var(--rule);font-weight:700!important;color:var(--text1)!important;border-top:1px solid var(--border)}
+.row-sub td:first-child{font-size:.8rem;letter-spacing:.02em;color:var(--text3)!important;font-weight:600!important}
+.gtbar{padding:1.375rem 1.5rem;background:var(--dark);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+.gt-lbl{font-size:.875rem;font-weight:600;color:var(--inv)}
+.gt-sub{font-size:.72rem;color:var(--inv2);margin-top:.2rem}
+.gt-amt{font-size:2.25rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:none}
+.gross-bar{padding:.625rem 1.5rem;background:var(--rule);display:flex;justify-content:space-between;font-size:.8rem;color:var(--text3)}
+.gross-bar strong{color:var(--text2);font-variant-numeric:tabular-nums}
+
+/* Tariff reference */
+.ref{margin-top:1.25rem;background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ref-hdr{padding:.875rem 1.5rem;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.ref-title{font-size:.875rem;font-weight:700;color:var(--text1)}
+.ref-body{padding:1.125rem 1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:1.375rem}
+.rst{font-size:.69rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.5rem}
+.rst.c1{color:var(--cat1)}.rst.c2{color:var(--cat2)}.rst.c3{color:var(--cat3)}.rst.gray{color:var(--text3)}
+.rtbl{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+.rtbl td{padding:.28rem 0;border-bottom:1px solid var(--rule);color:var(--text2)}
+.rtbl td:last-child{text-align:right;font-weight:600;color:var(--text1)}
+.rtbl td.ok{color:var(--cat1)}
+.rtbl tr:last-child td{border-bottom:none}
+.disc{padding:.75rem 1.5rem;font-size:.75rem;color:var(--text3);border-top:1px solid var(--rule);line-height:1.6}
+
+footer{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--text3)}
+
+/* ── Row entrance animation ── */
+@keyframes rowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.row-in{opacity:0;animation:rowIn .2s ease both}
+
+/* ── Walkthrough ── */
+@keyframes wt-pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,112,22,.35)}50%{box-shadow:0 0 0 10px rgba(224,112,22,0)}}
+.wt-ring{outline:2px solid var(--accent)!important;outline-offset:3px;border-radius:6px;animation:wt-pulse 1.8s ease infinite;position:relative;z-index:50}
+@keyframes cardUp{from{opacity:0;transform:translateX(-50%) translateY(14px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.wt-card{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);width:min(460px,94vw);background:var(--dark);border-radius:var(--r);box-shadow:0 8px 32px rgba(14,31,60,.4),0 0 0 1px rgba(255,255,255,.07);padding:1.125rem 1.25rem .9rem;z-index:999;animation:cardUp .22s ease;display:none}
+.wt-card.visible{display:block}
+.wt-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+.wt-step-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--inv2)}
+.wt-close{background:none;border:none;color:var(--inv2);cursor:pointer;font-size:.85rem;padding:0;line-height:1;transition:color .1s}
+.wt-close:hover{color:#fff}
+.wt-card-title{font-size:.9375rem;font-weight:700;color:#fff;margin-bottom:.45rem}
+.wt-card-text{font-size:.8125rem;color:var(--inv);line-height:1.65}
+.wt-card-text em{font-style:normal;color:#FFC97A;font-weight:600}
+.wt-nav{display:flex;align-items:center;justify-content:space-between;margin-top:.875rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.07)}
+.wt-dots{display:flex;gap:.3rem}
+.wt-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:background .2s}
+.wt-dot.on{background:var(--accent)}
+.wt-nbtn{background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:5px;padding:.35rem .8rem;font-size:.75rem;font-weight:600;cursor:pointer;transition:background .15s}
+.wt-nbtn:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.wt-nbtn:disabled{opacity:.3;cursor:default}
+.wt-nbtn.primary{background:var(--accent)}.wt-nbtn.primary:hover{background:#c05e0a}
+
+@media(prefers-reduced-motion:reduce){
+  .sm-seg,.exp-body,.row-in,.wt-card{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22L19.5 10.5H13L13 2Z"/></svg>
+    </div>
+    <div>
+      <div class="hdr-name">DHBVN Bill Calculator</div>
+      <div class="hdr-sub">Dakshin Haryana Bijli Vitran Nigam &middot; Domestic Supply (DS) &middot; All three load categories</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">FY 2026&ndash;27</span>
+    <span class="badge badge-new">HERC Order 25.03.2026</span>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- Input panel -->
+  <div class="inp">
+    <p class="inp-ey">Enter Your Details</p>
+    <div class="units-row">
+      <input type="number" id="uinput" class="uf" value="200" min="0" max="9999" autocomplete="off">
+      <span class="uu">units / period</span>
+    </div>
+    <input type="range" id="uslider" class="sl" min="0" max="1500" value="200" step="1">
+    <div class="stk"><span>0</span><span>300</span><span>600</span><span>900</span><span>1,200</span><span>1,500</span></div>
+
+    <div class="inp-row">
+      <div>
+        <label class="fl" for="lsel">Sanctioned Load</label>
+        <select id="lsel" class="sel">
+          <option value="1">1 kW</option>
+          <option value="2" selected>2 kW</option>
+          <option value="3">3 kW</option>
+          <option value="4">4 kW</option>
+          <option value="5">5 kW</option>
+          <option value="6">6 kW</option>
+          <option value="8">8 kW</option>
+          <option value="10">10 kW</option>
+          <option value="15">15 kW</option>
+          <option value="20">20 kW</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl" for="bdays">Billing Days</label>
+        <input type="number" id="bdays" class="ni" value="30" min="1" max="120">
+      </div>
+    </div>
+
+    <div class="fld">
+      <label class="fl" for="fpr">FPPCA Rate (&#8377;/unit)</label>
+      <input type="number" id="fpr" class="ni" value="0.47" min="0" max="5" step="0.01">
+      <span class="fh">Varies each quarter — Aug 2025 actual: &#8377;0.47/unit</span>
+    </div>
+
+    <div class="fld">
+      <label class="fl" for="arr">Arrears Outstanding (&#8377;)</label>
+      <input type="number" id="arr" class="ni" value="0" min="0" step="0.01">
+    </div>
+
+    <div class="stats">
+      <div>
+        <span class="slbl">Effective Rate</span>
+        <span class="sval accent" id="eff-rate">—</span>
+      </div>
+      <div>
+        <span class="slbl">Monthly Equiv.</span>
+        <span class="sval" id="mo-eq">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculation panel -->
+  <div class="calc">
+    <div class="calc-hdr">
+      <span class="calc-title">Details of Charges</span>
+      <button class="wt-start-btn" id="wt-btn">
+        <svg viewBox="0 0 12 12" fill="currentColor"><polygon points="2,1 11,6 2,11"/></svg>
+        Walk me through
+      </button>
+    </div>
+
+    <!-- Category banner -->
+    <div class="cat-banner" id="cat-banner">
+      <span class="cat-badge" id="cat-badge">—</span>
+      <span class="cat-desc" id="cat-desc"></span>
+      <span class="cat-shift" id="cat-shift"></span>
+    </div>
+
+    <!-- Proration equation -->
+    <div class="pro-eq-outer" id="pro-eq-outer" style="display:none">
+      <span class="pro-eq-lbl">Monthly conversion</span>
+      <div class="pro-eq" id="pro-eq"></div>
+    </div>
+
+    <!-- Slab meter -->
+    <div class="sm-outer" id="sm-outer"></div>
+
+    <!-- Charges table -->
+    <table class="ctbl">
+      <thead>
+        <tr><th>Description</th><th>Amount (&#8377;)</th></tr>
+      </thead>
+      <tbody id="cbody"></tbody>
+    </table>
+
+    <div class="gtbar" id="gtbar">
+      <div>
+        <div class="gt-lbl">Net Payable Amount</div>
+        <div class="gt-sub">Rounded to nearest rupee &middot; On or before due date</div>
+      </div>
+      <span class="gt-amt" id="gtamt">&#8377;0</span>
+    </div>
+    <div class="gross-bar">
+      <span>Gross Amount if paid after due date (~3% surcharge)</span>
+      <strong id="gross">&#8377;0</strong>
+    </div>
+  </div>
+</div>
+
+<!-- Tariff reference -->
+<div class="ref">
+  <div class="ref-hdr">
+    <span class="ref-title">Rate Schedule — Domestic Supply (DS) &middot; FY 2026–27</span>
+    <span class="badge">SC No. D-06/2026</span>
+  </div>
+  <div class="ref-body">
+    <div>
+      <span class="rst c1">Category I — Lifeline</span>
+      <span style="font-size:.75rem;color:var(--text3);display:block;margin-bottom:.5rem">Load &le; 2 kW &middot; Monthly &le; 100 units</span>
+      <table class="rtbl">
+        <tr><td>0 – 50 units / month</td><td>&#8377;2.20 / unit</td></tr>
+        <tr><td>51 – 100 units / month</td><td>&#8377;2.70 / unit</td></tr>
+        <tr><td>Fixed charges</td><td class="ok">Nil</td></tr>
+        <tr><td>&gt;100 units → shifts to Cat II</td><td></td></tr>
+      </table>
+    </div>
+    <div>
+      <span class="rst c2">Category II — Standard</span>
+      <span style="font-size:.75rem;color:var(--text3);display:block;margin-bottom:.5rem">Load &le; 5 kW (or Cat I &gt; 100 units)</span>
+      <table class="rtbl">
+        <tr><td>0 – 150 units / month</td><td>&#8377;2.95 / unit</td></tr>
+        <tr><td>151 – 300 units / month</td><td>&#8377;5.25 / unit</td></tr>
+        <tr><td>301 – 500 units / month</td><td>&#8377;6.45 / unit</td></tr>
+        <tr><td>Above 500 units / month</td><td>&#8377;7.10 / unit</td></tr>
+        <tr><td>Fixed (&le; 300 units)</td><td class="ok">Nil</td></tr>
+        <tr><td>Fixed (&gt; 300 units)</td><td>&#8377;50 / kW / month</td></tr>
+      </table>
+    </div>
+    <div>
+      <span class="rst c3">Category III — High Load</span>
+      <span style="font-size:.75rem;color:var(--text3);display:block;margin-bottom:.5rem">Load &gt; 5 kW</span>
+      <table class="rtbl">
+        <tr><td>0 – 500 units / month</td><td>&#8377;6.50 / unit</td></tr>
+        <tr><td>501 – 1000 units / month</td><td>&#8377;7.15 / unit</td></tr>
+        <tr><td>Above 1000 units / month</td><td>&#8377;7.50 / unit</td></tr>
+        <tr><td>Fixed charges</td><td>&#8377;75 / kW / month</td></tr>
+      </table>
+    </div>
+    <div>
+      <span class="rst gray">Statutory Charges</span>
+      <span style="font-size:.75rem;color:var(--text3);display:block;margin-bottom:.5rem">Added to all categories</span>
+      <table class="rtbl">
+        <tr><td>Electricity Duty (ED)</td><td>&#8377;0.10 / unit</td></tr>
+        <tr><td>Municipal / Panchayat Tax</td><td>2% of EC+FPPCA+FC</td></tr>
+        <tr><td>FPPCA (quarterly variable)</td><td>&#8377;0.15–0.55 / unit</td></tr>
+      </table>
+      <span class="rst gray" style="margin-top:.875rem">Billing Method</span>
+      <table class="rtbl">
+        <tr><td>All slabs applied monthly</td><td></td></tr>
+        <tr><td>Prorated × (days / 30)</td><td></td></tr>
+        <tr><td>kW fractions rounded up</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="disc">Source: Sales Circular No. D-06/2026, DHBVN, Hisar &middot; HERC Tariff Order dated 25.03.2026, effective 01.04.2026. Rates verified against actual DHBVN bill (Acct 0060330000, Aug 2025). FPPCA varies quarterly — update the rate field above to match your bill. This calculator is for estimation only and is not affiliated with DHBVN or the Government of Haryana.</p>
+</div>
+
+<footer>Not affiliated with DHBVN &middot; For official tariffs visit <strong>dhbvn.org.in</strong> &middot; Verified: HERC Order 25.03.2026 &middot; SC D-06/2026</footer>
+</div>
+
+<!-- Walkthrough card -->
+<div class="wt-card" id="wt-card">
+  <div class="wt-top">
+    <span class="wt-step-label" id="wt-step-label">Step 1 of 7</span>
+    <button class="wt-close" id="wt-close" title="End walkthrough">✕</button>
+  </div>
+  <div class="wt-card-title" id="wt-card-title"></div>
+  <div class="wt-card-text" id="wt-card-text"></div>
+  <div class="wt-nav">
+    <div class="wt-dots" id="wt-dots"></div>
+    <div style="display:flex;gap:.5rem">
+      <button class="wt-nbtn" id="wt-prev">← Back</button>
+      <button class="wt-nbtn primary" id="wt-next">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────
+   DHBVN DS Tariff FY 2026-27 · SC D-06/2026
+   All slabs calculated on monthly equivalent,
+   prorated back × (days / 30).
+   ───────────────────────────────────────────── */
+
+const TARIFF = {
+  I:   [{label:'0 – 50',     size:50,       rate:2.20},
+        {label:'51 – 100',   size:50,       rate:2.70}],
+  II:  [{label:'0 – 150',   size:150,      rate:2.95},
+        {label:'151 – 300', size:150,      rate:5.25},
+        {label:'301 – 500', size:200,      rate:6.45},
+        {label:'Above 500', size:Infinity, rate:7.10}],
+  III: [{label:'0 – 500',    size:500,      rate:6.50},
+        {label:'501 – 1000', size:500,      rate:7.15},
+        {label:'Above 1000', size:Infinity, rate:7.50}]
+};
+const SLAB_COLORS = {
+  I:   ['#2CBF80','#0D7A4C'],
+  II:  ['#2CBF80','#0D7A4C','#E07016','#B33A00'],
+  III: ['#4A90D9','#E07016','#B33A00']
+};
+const ED_RATE = 0.10, MUNI_RATE = 0.02, SURCHARGE = 0.03;
+
+function getCategory(kw, mo) {
+  if (kw > 5) return 'III';
+  if (kw > 2) return 'II';
+  return mo <= 100 ? 'I' : 'II';
+}
+function calcMonthlyEnergy(cat, mo) {
+  let rem = Math.max(0, mo), total = 0;
+  const rows = TARIFF[cat].map(s => {
+    const c = s.size === Infinity ? rem : Math.min(rem, s.size);
+    const a = +(c * s.rate).toFixed(4);
+    total += a; rem = Math.max(0, rem - c);
+    return {label:s.label, rate:s.rate, consumed:c, amount:a};
+  });
+  return {total:+total.toFixed(4), rows};
+}
+function calcFixed(cat, kw, mo, days) {
+  const m = days / 30;
+  if (cat === 'I') return {amount:0, waived:true, note:'Category I — no fixed charges'};
+  if (cat === 'II') {
+    if (mo <= 300) return {amount:0, waived:true, note:'Monthly equivalent '+mo.toFixed(0)+' units ≤ 300 — fixed charges waived'};
+    const a = +(kw * 50 * m).toFixed(2);
+    return {amount:a, waived:false, note:kw+' kW × ₹50/kW/month × '+m.toFixed(3)+' months'};
+  }
+  const a = +(kw * 75 * m).toFixed(2);
+  return {amount:a, waived:false, note:kw+' kW × ₹75/kW/month × '+m.toFixed(3)+' months'};
+}
+function inr(v, d=2) {
+  return '₹' + Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+
+/* ── Count-up animation ── */
+const prevVals = {};
+function countUp(el, id, toVal, duration=620) {
+  const fromVal = prevVals[id] !== undefined ? prevVals[id] : toVal;
+  prevVals[id] = toVal;
+  if (fromVal === toVal) return;
+  const t0 = performance.now();
+  const isInt = Number.isInteger(toVal);
+  const fmt = v => isInt
+    ? '₹' + Math.round(v).toLocaleString('en-IN')
+    : '₹' + Math.abs(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const tick = now => {
+    const p = Math.min((now - t0) / duration, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(fromVal + (toVal - fromVal) * e);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = fmt(toVal);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ── Slab meter ── */
+function meterScale(cat, mo) {
+  if (cat === 'I') return 100;
+  const b = cat === 'II' ? [150,300,500] : [500,1000];
+  const next = b.find(x => x > mo) || mo * 1.5;
+  const target = Math.max(next * 1.08, mo * 1.28);
+  const snap = cat === 'II' ? 50 : 100;
+  return Math.ceil(target / snap) * snap;
+}
+function renderMeter(cat, mo) {
+  const outer = document.getElementById('sm-outer');
+  if (mo <= 0) { outer.innerHTML = ''; return; }
+  const maxS = meterScale(cat, mo);
+  const colors = SLAB_COLORS[cat];
+  let rem = mo;
+  const segs = TARIFF[cat].map((s, i) => {
+    const c = s.size === Infinity ? rem : Math.min(rem, s.size);
+    rem = Math.max(0, rem - c);
+    return {c, rate:s.rate, label:s.label, color:colors[i], pct:(c/maxS)*100};
+  }).filter(s => s.c > 0);
+
+  const bndrs = (cat === 'I' ? [50] : cat === 'II' ? [150,300,500] : [500,1000])
+    .filter(b => b < maxS);
+  const axisPoints = [0, ...bndrs, maxS];
+
+  const segHtml = segs.map((s, i) => {
+    const r0 = i === 0 ? 'border-radius:8px 0 0 8px;' : '';
+    const wide = s.pct > 9;
+    return `<div class="sm-seg" style="width:0%;background:${s.color};${r0}"
+      data-tgt="${s.pct.toFixed(3)}"
+      title="${s.label}: ${s.c.toFixed(0)} units @ ₹${s.rate.toFixed(2)}/unit">
+      ${wide ? `<div class="sm-seg-lbl">₹${s.rate.toFixed(2)}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const emptyPct = ((maxS - mo) / maxS) * 100;
+  const emptyHtml = emptyPct > 0.5
+    ? `<div class="sm-empty"><span class="sm-empty-txt">${(maxS - mo).toFixed(0)} unused</span></div>`
+    : '';
+
+  const axisHtml = axisPoints.map((v, i) => {
+    const pct = (v / maxS) * 100;
+    const isFirst = i === 0, isLast = i === axisPoints.length - 1;
+    const style = isFirst ? 'left:0;transform:none'
+                : isLast  ? 'right:0;left:auto;transform:none;text-align:right'
+                : `left:${pct}%;transform:translateX(-50%);text-align:center`;
+    const bold = bndrs.includes(v) ? 'font-weight:700;color:var(--text2)' : '';
+    return `<span class="sm-mark" style="${style};${bold}">${v.toLocaleString('en-IN')}</span>`;
+  }).join('');
+
+  const legendHtml = segs.map(s => `
+    <div class="sm-leg">
+      <span class="sm-leg-dot" style="background:${s.color}"></span>
+      ${s.label}: ${s.c.toFixed(0)} units &times; &#8377;${s.rate.toFixed(2)} = <strong>&#8377;${(s.c*s.rate).toFixed(0)}/mo</strong>
+    </div>`).join('');
+
+  outer.innerHTML = `
+    <div class="sm-head">
+      <div>
+        <span class="sm-ey">Unit distribution across slabs</span>
+        <span class="sm-total-num">${mo.toFixed(0)}<span class="sm-unit"> units / month</span></span>
+      </div>
+      <span style="font-size:.72rem;color:var(--text3)">Cheaper slabs fill first →</span>
+    </div>
+    <div class="sm-track">${segHtml}${emptyHtml}</div>
+    <div class="sm-axis">${axisHtml}</div>
+    <div class="sm-legend">${legendHtml}</div>`;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    outer.querySelectorAll('.sm-seg').forEach(seg => {
+      seg.style.width = seg.dataset.tgt + '%';
+    });
+  }));
+}
+
+/* ── Proration equation ── */
+function renderProEq(units, days, mo) {
+  const outer = document.getElementById('pro-eq-outer');
+  if (days === 30) { outer.style.display = 'none'; return; }
+  outer.style.display = 'flex';
+  document.getElementById('pro-eq').innerHTML = `
+    <span class="pro-tok">${units.toLocaleString('en-IN')} units</span>
+    <span class="pro-op">÷</span>
+    <span class="pro-tok">${days} days</span>
+    <span class="pro-op">×</span>
+    <span class="pro-tok">30</span>
+    <span class="pro-op">=</span>
+    <span class="pro-tok hl">${mo.toFixed(0)} units / month</span>`;
+}
+
+/* ── Explanation text per charge ── */
+const EXPLAINS = {
+  energy: (cat, mo, units, days, energy, energyM) => {
+    const p = days !== 30 ? `First, your <strong>${units}</strong> units over <strong>${days} days</strong> is converted to a monthly figure: <em>${mo.toFixed(0)} units/month</em>. Then slabs are applied. Finally the monthly total is scaled back: ₹${energyM.toFixed(2)} × (${days}÷30) = <em>${inr(energy)}</em>.`
+      : `Your <strong>${units}</strong> units are split across slabs — cheapest first, pricier for each additional block. This is called <strong>telescopic billing</strong>: you never pay the top rate for everything, only for the last block.`;
+    return `${p} The <strong>slab meter</strong> above shows exactly which blocks your usage fills.`;
+  },
+  fppca: (r, units, fppas) =>
+    `The power company buys electricity from generators. When fuel prices (coal, gas) rise, DHBVN recovers the extra cost through this quarterly surcharge. <strong>This quarter: ₹${r.toFixed(2)}/unit.</strong> Your ${units.toLocaleString('en-IN')} units × ₹${r.toFixed(2)} = <em>${inr(fppas)}</em>. Check your paper bill for the exact quarter rate.`,
+  fixed: (cat, kw, mo, fixed) => {
+    if (fixed.waived) return `Even if you use zero electricity, the grid stays connected to your home. Maintaining wires, transformers and meters has a cost — that's what fixed charges cover. <strong>For low consumers (≤300 units/month), DHBVN waives this charge as a subsidy.</strong> Your monthly equivalent of <em>${mo.toFixed(0)} units</em> qualifies for the waiver.`;
+    return `This charge covers maintaining your connection regardless of usage — the cost of keeping the grid ready for you. It is <strong>₹${cat==='II'?50:75}/kW/month × your ${kw} kW load</strong>, prorated to your billing period. It cannot be avoided once your usage exceeds the 300-unit threshold.`;
+  },
+  ed: (units, ed) =>
+    `The Haryana state government levies <strong>10 paise on every unit</strong> you consume. This goes directly to the state — not to DHBVN. Your ${units.toLocaleString('en-IN')} units × ₹0.10 = <em>${inr(ed)}</em>.`,
+  muni: (muniB, muni) =>
+    `Your local civic body (municipality or panchayat) collects <strong>2% of your energy + FPPCA + fixed charges</strong> (₹${inr(muniB)} subtotal) for local infrastructure. This equals <em>${inr(muni)}</em>.`
+};
+
+/* ── Main calculation & render ── */
+function run() {
+  const units   = Math.max(0, parseInt(document.getElementById('uinput').value)  || 0);
+  const kw      = parseFloat(document.getElementById('lsel').value);
+  const days    = Math.max(1, parseInt(document.getElementById('bdays').value)   || 30);
+  const fppasR  = Math.max(0, parseFloat(document.getElementById('fpr').value)   || 0);
+  const arrears = Math.max(0, parseFloat(document.getElementById('arr').value)   || 0);
+
+  const months    = days / 30;
+  const mo        = +(units * 30 / days).toFixed(4);
+  const cat       = getCategory(kw, mo);
+  const wasShifted= kw <= 2 && mo > 100;
+
+  const me     = calcMonthlyEnergy(cat, mo);
+  const energyM= me.total;
+  const energy = +(energyM * months).toFixed(2);
+  const fixed  = calcFixed(cat, kw, mo, days);
+  const fppas  = +(units * fppasR).toFixed(2);
+  const ed     = +(units * ED_RATE).toFixed(2);
+  const muniB  = +(energy + fppas + fixed.amount).toFixed(2);
+  const muni   = +(muniB * MUNI_RATE).toFixed(2);
+  const cycle  = +(energy + fppas + fixed.amount + ed + muni).toFixed(2);
+  const net    = Math.round(arrears + cycle);
+  const gross  = Math.round(net * (1 + SURCHARGE));
+  const effRate= units > 0 ? net / units : 0;
+
+  /* category banner */
+  const cats = {
+    I:  {cls:'c1', label:'Category I — Lifeline',    desc:'Load ≤ 2 kW · monthly consumption ≤ 100 units'},
+    II: {cls:'c2', label:'Category II — Standard',   desc:'Load ≤ 5 kW · telescopic slabs from ₹2.95/unit'},
+    III:{cls:'c3', label:'Category III — High Load', desc:'Load > 5 kW · slabs from ₹6.50/unit'}
+  };
+  const cn = cats[cat];
+  const badgeEl = document.getElementById('cat-badge');
+  badgeEl.textContent = cn.label; badgeEl.className = 'cat-badge ' + cn.cls;
+  document.getElementById('cat-desc').textContent  = cn.desc;
+  document.getElementById('cat-shift').textContent = wasShifted ? '⚠ Auto-shifted from Cat I (>100 units/month)' : '';
+
+  /* proration equation */
+  renderProEq(units, days, mo);
+
+  /* slab meter */
+  renderMeter(cat, mo);
+
+  /* find highest active slab index */
+  let curSlab = -1;
+  me.rows.forEach((r, i) => { if (r.consumed > 0) curSlab = i; });
+
+  /* slab sub-table rows */
+  const slabRows = me.rows.map((r, i) => {
+    const isCur = i === curSlab;
+    const cls   = isCur ? 'scur' : (r.consumed > 0 ? 'sact' : 'sinact');
+    const dot   = isCur ? '<span class="dot"></span>' : '';
+    const uCol  = r.consumed > 0 ? r.consumed.toLocaleString('en-IN',{maximumFractionDigits:2}) : '—';
+    const aCol  = r.consumed > 0 ? inr(r.amount) : '—';
+    return `<tr class="${cls}"><td>${dot}${r.label}</td><td style="text-align:right">${uCol}</td><td style="text-align:right">₹${r.rate.toFixed(2)}</td><td style="text-align:right">${aCol}</td></tr>`;
+  }).join('');
+
+  const prorateNote = months !== 1
+    ? `<div class="prorate-note">Monthly energy ${inr(energyM)} × (${days} days ÷ 30) = ${inr(energy)}</div>`
+    : '';
+
+  /* fixed cell */
+  const fixedTitle = fixed.waived
+    ? `<span class="wt-tag">✓ Waived</span> Fixed Charges`
+    : 'Fixed Charges';
+  const fixedAmt = fixed.waived ? `<span class="nil-val">₹0.00</span>` : inr(fixed.amount);
+
+  /* build tbody */
+  document.getElementById('cbody').innerHTML = `
+    <tr class="charge">
+      <td>
+        <span class="sn">1</span>
+        <div class="db">
+          <span class="dm">Energy Charges <button class="exp-btn" data-id="energy">?</button></span>
+          <span class="dd">${mo.toFixed(0)} units/month equiv · telescopic · Category ${cat}</span>
+          <div class="exp-body" id="exp-energy"><div class="exp-inner">${EXPLAINS.energy(cat,mo,units,days,energy,energyM)}</div></div>
+        </div>
+      </td>
+      <td><span id="cu-energy">${inr(energy)}</span></td>
+    </tr>
+    <tr><td colspan="2" style="padding:0">
+      <div class="slab-wrap">
+        <table class="stbl">
+          <thead><tr><th>Slab (per month)</th><th style="text-align:right">Units</th><th style="text-align:right">₹/unit</th><th style="text-align:right">Monthly ₹</th></tr></thead>
+          <tbody>${slabRows}</tbody>
+          <tfoot><tr class="sftr"><td colspan="3">Monthly energy total</td><td style="text-align:right">${inr(energyM)}</td></tr></tfoot>
+        </table>
+      </div>
+    </td></tr>
+    ${prorateNote}
+
+    <tr class="charge">
+      <td>
+        <span class="sn">2</span>
+        <div class="db">
+          <span class="dm">Fuel &amp; Power Purchase Cost Adjustment (FPPCA) <button class="exp-btn" data-id="fppca">?</button></span>
+          <span class="dd">${units.toLocaleString('en-IN')} units × ₹${fppasR.toFixed(2)}/unit · varies quarterly</span>
+          <div class="exp-body" id="exp-fppca"><div class="exp-inner">${EXPLAINS.fppca(fppasR,units,fppas)}</div></div>
+        </div>
+      </td>
+      <td><span id="cu-fppca">${inr(fppas)}</span></td>
+    </tr>
+
+    <tr class="charge">
+      <td>
+        <span class="sn">3</span>
+        <div class="db">
+          <span class="dm">${fixedTitle} <button class="exp-btn" data-id="fixed">?</button></span>
+          <span class="dd">${fixed.note}</span>
+          <div class="exp-body" id="exp-fixed"><div class="exp-inner">${EXPLAINS.fixed(cat,kw,mo,fixed)}</div></div>
+        </div>
+      </td>
+      <td>${fixedAmt}</td>
+    </tr>
+
+    <tr class="row-sub">
+      <td>Subtotal (before statutory taxes)</td>
+      <td><span id="cu-munib">${inr(muniB)}</span></td>
+    </tr>
+
+    <tr class="charge">
+      <td>
+        <span class="sn">4</span>
+        <div class="db">
+          <span class="dm">Electricity Duty (ED) <button class="exp-btn" data-id="ed">?</button></span>
+          <span class="dd">${units.toLocaleString('en-IN')} units × ₹0.10/unit · State Government levy</span>
+          <div class="exp-body" id="exp-ed"><div class="exp-inner">${EXPLAINS.ed(units,ed)}</div></div>
+        </div>
+      </td>
+      <td><span id="cu-ed">${inr(ed)}</span></td>
+    </tr>
+
+    <tr class="charge">
+      <td>
+        <span class="sn">5</span>
+        <div class="db">
+          <span class="dm">Municipal / Panchayat Tax <button class="exp-btn" data-id="muni">?</button></span>
+          <span class="dd">2% × ${inr(muniB)} (Energy + FPPCA + Fixed)</span>
+          <div class="exp-body" id="exp-muni"><div class="exp-inner">${EXPLAINS.muni(muniB,muni)}</div></div>
+        </div>
+      </td>
+      <td><span id="cu-muni">${inr(muni)}</span></td>
+    </tr>
+
+    <tr class="row-sub">
+      <td>Total Current Cycle Charges</td>
+      <td><span id="cu-cycle">${inr(cycle)}</span></td>
+    </tr>
+
+    <tr>
+      <td style="font-size:.8125rem;color:var(--text3);padding:.45rem 1.5rem">Arrears Outstanding</td>
+      <td style="text-align:right;font-size:.8125rem;${arrears>0?'color:var(--text1);font-weight:600':'color:var(--text3)'}">
+        ${inr(arrears)}
+      </td>
+    </tr>`;
+
+  /* stagger rows in */
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#cbody tr').forEach((row, i) => {
+      row.classList.add('row-in');
+      row.style.animationDelay = (i * 35) + 'ms';
+    });
+  });
+
+  /* count-up animated amounts */
+  const cuMap = {
+    'cu-energy': energy, 'cu-fppca': fppas,
+    'cu-munib': muniB, 'cu-ed': ed,
+    'cu-muni': muni, 'cu-cycle': cycle
+  };
+  requestAnimationFrame(() => {
+    Object.entries(cuMap).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) countUp(el, id, val);
+    });
+  });
+
+  /* grand total count-up */
+  const gtEl = document.getElementById('gtamt');
+  countUp(gtEl, 'net', net, 700);
+  document.getElementById('gross').textContent = '₹' + gross.toLocaleString('en-IN');
+
+  /* stats */
+  document.getElementById('eff-rate').textContent = units > 0 ? '₹' + effRate.toFixed(2) + '/unit' : '—';
+  document.getElementById('mo-eq').textContent    = units > 0 ? mo.toFixed(0) + ' units' : '—';
+
+  /* slider fill */
+  const pct = Math.min((units / 1500) * 100, 100);
+  document.getElementById('uslider').style.background =
+    `linear-gradient(to right,var(--accent) 0% ${pct}%,var(--dark-mid) ${pct}% 100%)`;
+
+  /* store context for walkthrough */
+  wtCtx = {units, kw, days, mo, cat, fppasR, fixed, energyM, energy};
+}
+
+/* ── Expandable explanations ── */
+document.getElementById('cbody').addEventListener('click', e => {
+  const btn = e.target.closest('.exp-btn');
+  if (!btn) return;
+  const id   = btn.dataset.id;
+  const body = document.getElementById('exp-' + id);
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  btn.textContent = open ? '−' : '?';
+});
+
+/* ── Walkthrough ── */
+let wtStep = -1, wtCtx = {};
+
+const WT_STEPS = [
+  {
+    targetId: 'cat-banner',
+    title: 'Your Billing Category',
+    text: ctx => `With <em>${ctx.kw} kW</em> of sanctioned load, you are in <em>Category ${ctx.cat}</em>. This determines your entire slab rate table. Category I (≤2 kW lifeline) gets the cheapest rates. Category III (>5 kW) always pays more.`
+  },
+  {
+    targetId: 'pro-eq-outer',
+    title: 'Monthly Conversion',
+    text: ctx => ctx.days === 30
+      ? `Your billing period is exactly 30 days, so no conversion is needed — the slabs apply directly to your ${ctx.units} units.`
+      : `DHBVN's slab thresholds are defined monthly. Since your bill covers <em>${ctx.days} days</em>, we first convert: <em>${ctx.units} ÷ ${ctx.days} × 30 = ${ctx.mo.toFixed(0)} units/month</em>. This is then split across slabs, and scaled back to your ${ctx.days}-day period.`
+  },
+  {
+    targetId: 'sm-outer',
+    title: 'Telescopic Slabs — the Bar',
+    text: ctx => `The coloured bar shows how your <em>${ctx.mo.toFixed(0)} units/month</em> fill the slabs. Cheaper blocks fill first (left). You only pay the expensive rate for the <em>last block</em>, not everything. This is telescopic billing — like a tax bracket system.`
+  },
+  {
+    targetId: 'cbody',
+    title: 'Energy Charges',
+    text: ctx => `Each coloured block multiplied by its rate gives a monthly rupee amount. Those are added up to get the monthly energy charge (₹${ctx.energyM.toFixed(2)}${ctx.days!==30?' × '+ctx.days+'/30 = '+inr(ctx.energy):''}). Click the <strong>?</strong> button on any row to read more.`
+  },
+  {
+    targetId: 'gtbar',
+    title: 'Final Bill',
+    text: ctx => `All charges — energy, FPPCA, fixed, electricity duty, and municipal tax — are added together and rounded to the nearest rupee. Pay before the due date. After that, a ~3% late fee is added.`
+  }
+];
+
+function wtShow() {
+  const step = WT_STEPS[wtStep];
+  if (!step) return;
+
+  /* remove previous ring */
+  document.querySelectorAll('.wt-ring').forEach(el => el.classList.remove('wt-ring'));
+
+  /* highlight target */
+  const target = document.getElementById(step.targetId);
+  if (target) {
+    /* skip proration step when days=30 (element hidden) */
+    if (step.targetId === 'pro-eq-outer' && wtCtx.days === 30 && wtStep < WT_STEPS.length - 1) {
+      wtStep++;
+      wtShow();
+      return;
+    }
+    target.classList.add('wt-ring');
+    target.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  const card = document.getElementById('wt-card');
+  card.classList.add('visible');
+  document.getElementById('wt-step-label').textContent = `Step ${wtStep + 1} of ${WT_STEPS.length}`;
+  document.getElementById('wt-card-title').textContent  = step.title;
+  document.getElementById('wt-card-text').innerHTML     = step.text(wtCtx);
+
+  /* dots */
+  document.getElementById('wt-dots').innerHTML = WT_STEPS.map((_, i) =>
+    `<span class="wt-dot ${i===wtStep?'on':''}"></span>`).join('');
+
+  document.getElementById('wt-prev').disabled = wtStep === 0;
+  const nextBtn = document.getElementById('wt-next');
+  if (wtStep === WT_STEPS.length - 1) {
+    nextBtn.textContent = 'Done'; nextBtn.className = 'wt-nbtn';
+  } else {
+    nextBtn.textContent = 'Next →'; nextBtn.className = 'wt-nbtn primary';
+  }
+}
+
+function wtEnd() {
+  wtStep = -1;
+  document.querySelectorAll('.wt-ring').forEach(el => el.classList.remove('wt-ring'));
+  document.getElementById('wt-card').classList.remove('visible');
+  document.getElementById('wt-btn').classList.remove('wt-active');
+}
+
+document.getElementById('wt-btn').addEventListener('click', () => {
+  if (wtStep >= 0) { wtEnd(); return; }
+  wtStep = 0;
+  document.getElementById('wt-btn').classList.add('wt-active');
+  wtShow();
+});
+document.getElementById('wt-next').addEventListener('click', () => {
+  if (wtStep >= WT_STEPS.length - 1) { wtEnd(); return; }
+  wtStep++;
+  wtShow();
+});
+document.getElementById('wt-prev').addEventListener('click', () => {
+  if (wtStep > 0) { wtStep--; wtShow(); }
+});
+document.getElementById('wt-close').addEventListener('click', wtEnd);
+
+/* ── Event wiring ── */
+const uinputEl  = document.getElementById('uinput');
+const usliderEl = document.getElementById('uslider');
+uinputEl.addEventListener('input', () => {
+  usliderEl.value = Math.min(parseInt(uinputEl.value)||0, 1500); run();
+});
+usliderEl.addEventListener('input', () => {
+  uinputEl.value = usliderEl.value; run();
+});
+['lsel','bdays','fpr','arr'].forEach(id =>
+  document.getElementById(id).addEventListener('input', run));
+
+run();
+</script>
+</body>
+</html>
